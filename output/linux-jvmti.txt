@@ -1,0 +1,13 @@
+[COMMAND] /opt/jdk/jdk-21.0.2/bin/java -agentpath:/root/javaagent-demo/build/libjvmti_agent.so=trace -cp build/jars/app.jar demo.BusinessApp 2
+[EXIT] 0
+[JVMTI] Agent_OnLoad called | options=trace
+[JVMTI] AddCapabilities(can_generate_vm_object_alloc_events) = 0
+[JVMTI] callbacks registered, returning JNI_OK
+[JVMTI] VMInit event: JVM reached live phase
+BUSINESS_PID=35195
+APP_START=2026-12-01T16:56:46.964522741
+APP_CALL_1=Hello from v1
+APP_CALL_2=Hello from v1
+APP_END=2026-12-01T16:56:48.966343850
+[JVMTI] VMDeath event: JVM shutting down
+[JVMTI] Agent_OnUnload called

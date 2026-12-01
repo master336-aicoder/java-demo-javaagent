@@ -1,0 +1,117 @@
+# Java Agent 深度实践 · 配套代码仓库
+
+配套博客：[JavaAgent原理深度实践.md](./JavaAgent原理深度实践.md)（含原理、规范、源码讲解、实测输出与经验总结，配图在 `images/`）。
+
+本仓库的 demo 目标是**零第三方依赖**：只用 JDK 自带的 `javac`/`jar`/`java`，不用 Maven、不用 ASM/ByteBuddy。字节码增强部分手写了 class 常量池解析器，把"改字节码"这件事拆到肉眼可读的粒度，适合学习原理。
+
+## 环境要求
+
+- JDK 9+（**推荐 JDK 21**，本文实测版本为 21.0.2；动态加载告警行为与版本相关）
+- Linux / macOS / Windows Git Bash 均可运行 `build.sh`（POSIX shell）
+- 动态 attach 示例需要目标进程仍在运行，且 attach 客户端是**独立进程**（HotSpot 禁止 self-attach）
+- 可选：gcc（仅用于编译 `native/jvmti_agent.c`）
+
+## 目录结构
+
+```
+.
+├── JavaAgent原理深度实践.md      # 深度博客正文
+├── build.sh                      # 构建脚本（跨平台）
+├── manifests/
+│   ├── premain.mf                # 静态 agent Manifest
+│   └── agentmain.mf              # 动态/双入口 agent Manifest
+├── src/
+│   ├── demo/
+│   │   ├── Greeting.java         # 目标类，字符串常量 "Hello from v1"
+│   │   ├── BusinessApp.java      # 常驻应用，打印 PID，周期调用
+│   │   └── SizeTarget.java       # getObjectSize 测试对象
+│   └── agent/
+│       ├── ClassFilePatcher.java # 零依赖常量池等长替换器
+│       ├── PremainAgent.java     # premain 静态入口 + 能力探测
+│       ├── DynamicAgent.java     # agentmain 动态入口 + retransform
+│       └── AttachLoader.java     # Attach API 客户端工具
+├── native/jvmti_agent.c          # JVMTI native agent 示例
+├── images/                       # 4 张原理配图（PNG）
+└── output/                       # 真实运行输出（本地 + Linux 服务器）
+```
+
+## 快速开始
+
+### 1. 构建
+
+```bash
+./build.sh
+# 服务器若 java 不在 PATH：
+JAVA_HOME=/opt/jdk/jdk-21.0.2 ./build.sh
+```
+
+产出 `build/jars/` 下三个 jar：`app.jar` / `premain-agent.jar` / `dynamic-agent.jar`。
+
+### 2. 基线（无 agent）
+
+```bash
+java -cp build/jars/app.jar demo.BusinessApp 3
+# 输出 APP_CALL_1=Hello from v1 ...
+```
+
+### 3. 静态 premain 增强
+
+```bash
+java -javaagent:build/jars/premain-agent.jar=trace-arg -cp build/jars/app.jar demo.BusinessApp 3
+# transformer 命中 demo/Greeting，输出变成 Hello from v2
+```
+
+### 4. 动态 attach + retransform
+
+终端 A：启动常驻应用（Linux）：
+
+```bash
+setsid java -cp build/jars/app.jar demo.BusinessApp 120 > app.log 2>&1 < /dev/null & disown
+# 记下日志里的 BUSINESS_PID
+```
+
+终端 B：attach 并加载动态 agent：
+
+```bash
+java --add-modules jdk.attach -cp build/classes agent.AttachLoader list
+java --add-modules jdk.attach -cp build/classes agent.AttachLoader load <pid> \
+  "$(pwd)/build/jars/dynamic-agent.jar" linux-dyn-arg
+```
+
+观察终端 A 的日志：attach 前 `Hello from v1`，attach 后变为 `Hello from v2`，PID 不变——这就是 `retransformClasses` 对已加载类生效的直接证据。JDK 21 会在 stderr 打印动态加载警告，属预期行为（见博客 2.4 节）。
+
+### 5. JVMTI native agent（可选，需 gcc）
+
+```bash
+gcc -shared -fPIC -I$JAVA_HOME/include -I$JAVA_HOME/include/linux \
+    -o build/libjvmti_agent.so native/jvmti_agent.c
+java -agentpath:"$(pwd)/build/libjvmti_agent.so=trace" -cp build/jars/app.jar demo.BusinessApp 2
+# 观察 Agent_OnLoad -> VMInit -> VMDeath -> Agent_OnUnload 的生命周期日志
+```
+
+## output/ 里的实测输出
+
+| 文件 | 内容 |
+|---|---|
+| `baseline.txt` / `linux-baseline.txt` | 无 agent 基线，输出 v1 |
+| `premain-static.txt` / `linux-premain.txt` | 静态 premain 增强，输出 v2 |
+| `dynamic-app.txt` | 本地 Windows 动态 attach 完整日志 |
+| `linux-dynamic-attach.txt` | Linux 服务器动态 attach 完整日志（含 JDK 21 警告原文） |
+| `linux-jvmti.txt` | JVMTI native agent 生命周期日志 |
+
+所有输出均为真实执行结果，未做手工修饰；竞态/时序类信息（PID、时间戳、对象地址）每次运行不同属正常现象。
+
+## 注意事项与边界
+
+1. `ClassFilePatcher` 只支持**等长 UTF8 常量替换**，用于教学演示；生产请用 ASM/ByteBuddy/Javassist。
+2. `getObjectSize` 返回的是**浅层近似大小**，不含引用对象，跨 JVM 实现不可比。
+3. HotSpot 禁止 self-attach，attach 客户端必须是独立进程；Linux 还需保证 `/tmp/.attach_pid<pid>` 权限与 uid 一致。
+4. 动态加载 agent 时 JDK 21 打印 WARNING，未来版本可能默认禁止，生产建议静态注入。
+5. 验证脚本涉及的内网 IP 仅作为实测环境记录，仓库**不含任何凭据或密码**。
+
+## 参考规范
+
+- Java SE 21 `java.lang.instrument` 包与 `Instrumentation` / `ClassFileTransformer` API
+- Java SE 21 `com.sun.tools.attach.VirtualMachine` API
+- JVM Tool Interface (JVMTI) 21.0.0 规范
+- The Java Virtual Machine Specification, Java SE 21（class 文件格式）

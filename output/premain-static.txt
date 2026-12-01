@@ -1,0 +1,13 @@
+[PremainAgent] agentArgs=trace-arg
+[Capabilities] isRedefineClassesSupported=true | isRetransformClassesSupported=true | isNativeMethodPrefixSupported=true | isModifiableClass(String)=true
+[PremainAgent] SizeTarget shallow size ~= 32 bytes
+[PremainAgent] allLoadedClasses=977 (before main)
+[PremainAgent] transformer registered.
+BUSINESS_PID=26360
+APP_START=2026-12-01T16:56:29.810378300
+[Transformer] className=demo/Greeting | loader=jdk.internal.loader.ClassLoaders$AppClassLoader@7a81197d | redefining=false | inBuffer=288 bytes
+[Transformer] patched=true | outBuffer=288 bytes
+APP_CALL_1=Hello from v2
+APP_CALL_2=Hello from v2
+APP_CALL_3=Hello from v2
+APP_END=2026-12-01T16:56:32.830406900

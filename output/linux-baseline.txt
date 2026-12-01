@@ -1,0 +1,7 @@
+[COMMAND] /opt/jdk/jdk-21.0.2/bin/java -cp build/jars/app.jar demo.BusinessApp 2
+[EXIT] 0
+BUSINESS_PID=35167
+APP_START=2026-12-01T16:56:44.797802088
+APP_CALL_1=Hello from v1
+APP_CALL_2=Hello from v1
+APP_END=2026-12-01T16:56:46.799373982

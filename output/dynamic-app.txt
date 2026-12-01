@@ -1,0 +1,38 @@
+BUSINESS_PID=23912
+APP_START=2026-12-01T16:54:05.728656400
+APP_CALL_1=Hello from v1
+APP_CALL_2=Hello from v1
+APP_CALL_3=Hello from v1
+APP_CALL_4=Hello from v1
+APP_CALL_5=Hello from v1
+APP_CALL_6=Hello from v1
+APP_CALL_7=Hello from v1
+APP_CALL_8=Hello from v1
+WARNING: A Java agent has been loaded dynamically (C:\Users\Administrator\WorkBuddy\2026-11-30-10-08-45\agent-repo\build\jars\dynamic-agent.jar)
+WARNING: If a serviceability tool is in use, please run with -XX:+EnableDynamicAgentLoading to hide this warning
+WARNING: If a serviceability tool is not in use, please run with -Djdk.instrument.traceUsage for more information
+WARNING: Dynamic loading of agents will be disallowed by default in a future release
+[DynamicAgent] agentmain entered, agentArgs=dyn-arg-1
+[DynamicAgent] thread=Attach Listener | contextClassLoader=null
+[Capabilities] isRedefineClassesSupported=true | isRetransformClassesSupported=true | isNativeMethodPrefixSupported=true | isModifiableClass(String)=true
+[DynamicAgent] BEFORE retransform: Hello from v1
+[DynamicTransformer] called | classBeingRedefined=true | in=288
+[DynamicTransformer] patched=true
+[DynamicAgent] retransformClasses OK for demo.Greeting
+[DynamicAgent] AFTER retransform: Hello from v2
+[DynamicAgent] SizeTarget shallow size ~= 32 bytes
+[DynamicAgent] allLoadedClasses now=1415
+[DynamicAgent] agentmain done.
+APP_CALL_9=Hello from v2
+APP_CALL_10=Hello from v2
+APP_CALL_11=Hello from v2
+APP_CALL_12=Hello from v2
+APP_CALL_13=Hello from v2
+APP_CALL_14=Hello from v2
+APP_CALL_15=Hello from v2
+APP_CALL_16=Hello from v2
+APP_CALL_17=Hello from v2
+APP_CALL_18=Hello from v2
+APP_CALL_19=Hello from v2
+APP_CALL_20=Hello from v2
+APP_END=2026-12-01T16:54:25.766048900

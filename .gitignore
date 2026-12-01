@@ -1,0 +1,13 @@
+# 编译产物
+build/
+*.class
+*.jar
+*.so
+*.dll
+*.o
+
+# 临时文件
+*.pid
+*.log
+.DS_Store
+Thumbs.db

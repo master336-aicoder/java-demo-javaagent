@@ -1,0 +1,15 @@
+[COMMAND] /opt/jdk/jdk-21.0.2/bin/java -javaagent:build/jars/premain-agent.jar=linux-arg -cp build/jars/app.jar demo.BusinessApp 3
+[EXIT] 0
+[PremainAgent] agentArgs=linux-arg
+[Capabilities] isRedefineClassesSupported=true | isRetransformClassesSupported=true | isNativeMethodPrefixSupported=true | isModifiableClass(String)=true
+[PremainAgent] SizeTarget shallow size ~= 32 bytes
+[PremainAgent] allLoadedClasses=955 (before main)
+[PremainAgent] transformer registered.
+BUSINESS_PID=35127
+APP_START=2026-12-01T16:56:41.604847139
+[Transformer] className=demo/Greeting | loader=jdk.internal.loader.ClassLoaders$AppClassLoader@4e0e2f2a | redefining=false | inBuffer=288 bytes
+[Transformer] patched=true | outBuffer=288 bytes
+APP_CALL_1=Hello from v2
+APP_CALL_2=Hello from v2
+APP_CALL_3=Hello from v2
+APP_END=2026-12-01T16:56:44.619339530
